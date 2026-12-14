@@ -598,8 +598,7 @@ SortArray(arr, unique := true, doTrim := true, reverse := false) {
             newArr.Push(Trim(val))
         arr := newArr
     }
-
-    ; 如果需要去重，则用对象过滤重复项
+    ; 如果需要去重，则用 Map 过滤重复项
     if (unique) {
         tempMap := Map()
         for i, val in arr
@@ -609,22 +608,20 @@ SortArray(arr, unique := true, doTrim := true, reverse := false) {
             uniqueArr.Push(key)
         arr := uniqueArr
     }
-
-    ; 排序（升序）
-    sorted := []
-    for item in arr
-        sorted.Push(item)
-
+    ; 空数组直接返回
+    if (arr.Length = 0)
+        return arr
+    ; 排序：AHK 的 Sort() 只能排序字符串，所以先拼接成字符串，排序后再拆回数组
+    arr := StrSplit(Sort(JoinStrArray(arr, "`n"), "C"), "`n")
     ; 如果要逆序，反转数组
     if (reverse)
-        sorted := ReverseArray(sorted)
-
-    return sorted
+        arr := ReverseArray(arr)
+    return arr
 }
 ; 辅助函数：反转数组
 ReverseArray(arr) {
     reversed := []
-    count := arr.Length()
+    count := arr.Length
     Loop count
         reversed.Push(arr[-A_Index])
     return reversed
@@ -767,7 +764,7 @@ UnifySN(string)
         }
     }
     RomanDigit := [
-        "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII" , "XIV" , "XV" , "XVI" , "XVII" , "XVIII" , "XIX" , "XX" , "XXI" , "XXII" , "XXIII" , "XXIV" , "XXV" , "XXVI" , "XXVII" , "XXVIII" , "XXIV" , "XXX"
+        "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII" , "XIV" , "XV" , "XVI" , "XVII" , "XVIII" , "XIX" , "XX" , "XXI" , "XXII" , "XXIII" , "XXIV" , "XXV" , "XXVI" , "XXVII" , "XXVIII" , "XXIX" , "XXX"
     ]
     Loop RomanDigit.Length {
         strResult := RegExReplace(strResult, Format("mi)^[\s`t\(（【]*{1}[\.\s，、；：,､`;:\)）】]+", RomanDigit[A_Index]), Format("{1}. ", A_Index))
